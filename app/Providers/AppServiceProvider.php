@@ -30,7 +30,7 @@ public function boot()
                     'id' => Auth::user()->id,
                     'name' => Auth::user()->name,
                     'email' => Auth::user()->email,
-                    'is_admin' => Auth::user()->is_admin ?? false,
+                    'role'  => Auth::user()->role, // ✅ share role
                 ] : null,
             ];
         },

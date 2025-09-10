@@ -1,5 +1,6 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3';
+import { ref, onMounted, onUnmounted } from 'vue';
 
 defineProps({
     canLogin: {
@@ -21,6 +22,24 @@ function handleImageError() {
     document.getElementById('docs-card-content')?.classList.add('!flex-row');
     document.getElementById('background')?.classList.add('!hidden');
 }
+
+// 🔹 Track scroll visibility
+const isAboutVisible = ref(false);
+
+function handleScroll() {
+  const aboutSection = document.getElementById('about-us');
+  if (!aboutSection) return;
+
+  const rect = aboutSection.getBoundingClientRect();
+  isAboutVisible.value = rect.top <= window.innerHeight / 2;
+}
+
+onMounted(() => {
+  window.addEventListener('scroll', handleScroll);
+});
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll);
+});
 </script>
 
 <template>
@@ -37,7 +56,14 @@ function handleImageError() {
                         </h1>
                     </div>
 
-                    <nav v-if="canLogin" class="-mx-3 flex flex-1 justify-end">
+                    <nav v-if="canLogin" class="flex flex-1 justify-end space-x-4">
+                        <a
+                            href="#about-us"
+                            class="rounded-md px-3 py-2 text-green-200 ring-1 ring-transparent transition hover:text-green-100 focus:outline-none focus-visible:ring-green-200"
+                        >
+                            About Us
+                        </a>
+
                         <Link
                             v-if="$page.props.auth.user"
                             :href="route('dashboard')"
@@ -98,6 +124,39 @@ function handleImageError() {
                         </a>
                     </div>
                 </main>
+
+                <!-- About Us Section -->
+                <section id="about-us"
+                    class="relative py-20 transition-colors duration-700"
+                    :class="isAboutVisible ? 'bg-cover bg-center' : 'bg-green-800'"
+                    :style="isAboutVisible ? 'background-image: url(/TabukoEnergy.jpg)' : ''"
+                >
+                    <div class="absolute inset-0 bg-green-900/70"></div>
+                    <div class="relative z-10 max-w-6xl mx-auto px-6 text-center text-green-50">
+                        <h2 class="text-3xl font-bold mb-6">About Us</h2>
+                        <p class="mb-10 text-lg">
+                            We provide reliable energy solutions with 7 specialized services:
+                        </p>
+                        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                            <div v-for="(service, index) in [
+                                'Power Distribution',
+                                'Energy Auditing',
+                                'Renewable Integration',
+                                'Smart Metering',
+                                'Maintenance & Support',
+                                'Energy Analytics',
+                                'Consulting Services'
+                            ]" :key="index"
+                                class="rounded-xl bg-green-100/20 p-6 shadow-md ring-1 ring-green-200 hover:bg-green-200/30 transition"
+                            >
+                                <h3 class="text-xl font-semibold text-green-100 mb-2">{{ service }}</h3>
+                                <p class="text-sm text-green-50">
+                                    Professional service in {{ service.toLowerCase() }} to support sustainable energy solutions.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
 
                 <!-- Footer -->
                 <footer class="py-16 text-center text-sm text-green-200">
